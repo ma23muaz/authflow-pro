@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | User Auth</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <nav class="navbar">
+            <div class="container">
+                <a href="dashboard.html" class="logo">UserAuth</a>
+                <div class="nav-links">
+                    <a href="dashboard.html">Dashboard</a>
+                    <a href="profile.html">Profile</a>
+                    <div class="profile-dropdown">
+                        <img src="default-avatar.png" alt="Profile" class="profile-img" id="profileImage">
+                        <div class="dropdown-menu">
+                            <a href="profile.html" class="dropdown-item">
+                                <i class="fas fa-user"></i> My Profile
+                            </a>
+                            <a href="#" class="dropdown-item" id="settingsBtn">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <a href="#" class="dropdown-item" id="logoutBtn">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="profile-container">
+            <div class="profile-header">
+                <img src="default-avatar.png" alt="Profile" class="profile-avatar" id="profileAvatar">
+                <h1 id="profileName">Loading...</h1>
+                <p>Member since <span id="joinDate">2024</span></p>
+                
+                <label for="profileImage" class="upload-btn">
+                    <i class="fas fa-camera"></i> Change Photo
+                </label>
+                <input type="file" id="profileImage" accept="image/*" style="display: none;">
+            </div>
+
+            <div class="profile-body">
+                <div class="profile-info">
+                    <div class="info-group">
+                        <label>Full Name</label>
+                        <p id="profileNameDisplay">Loading...</p>
+                    </div>
+                    
+                    <div class="info-group">
+                        <label>Email Address</label>
+                        <p id="profileEmail">Loading...</p>
+                    </div>
+                    
+                    <div class="info-group bio">
+                        <label>Bio</label>
+                        <p id="profileBio">No bio added yet.</p>
+                    </div>
+                    
+                    <div class="info-group">
+                        <label>Account Type</label>
+                        <p id="accountType">Standard User</p>
+                    </div>
+                    
+                    <div class="info-group">
+                        <label>Member Since</label>
+                        <p id="memberSince">Loading...</p>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn btn-primary" id="editProfileBtn">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </button>
+                    <a href="dashboard.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal" id="editProfileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Profile</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="updateProfileForm">
+                <div class="form-group">
+                    <label for="editName">Full Name</label>
+                    <input type="text" id="editName" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editBio">Bio</label>
+                    <textarea id="editBio" class="form-control" rows="4" placeholder="Tell us about yourself..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+                <button type="button" class="btn btn-secondary close-modal" style="margin-left: 10px;">
+                    Cancel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // Update profile page with user data
+        function updateProfilePage(user) {
+            document.getElementById('profileName').textContent = user.name;
+            document.getElementById('profileNameDisplay').textContent = user.name;
+            document.getElementById('profileEmail').textContent = user.email;
+            document.getElementById('accountType').textContent = user.role === 'admin' ? 'Administrator' : 'Standard User';
+            document.getElementById('memberSince').textContent = formatDate(user.createdAt);
+            document.getElementById('joinDate').textContent = new Date(user.createdAt).getFullYear();
+            
+            if (user.bio) {
+                document.getElementById('profileBio').textContent = user.bio;
+            }
+            
+            if (user.profileImage && user.profileImage !== 'default-avatar.png') {
+                const profileImg = document.getElementById('profileAvatar');
+                const navImg = document.getElementById('profileImage');
+                const imgUrl = `http://localhost:5000/uploads/${user.profileImage}`;
+                profileImg.src = imgUrl;
+                navImg.src = imgUrl;
+            }
+        }
+
+        // Load user profile
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const api = new AuthAPI();
+                const response = await api.getProfile();
+                
+                if (response.success) {
+                    updateProfilePage(response.user);
+                }
+            } catch (error) {
+                console.error('Failed to load profile:', error);
+                window.authUI.showMessage('Failed to load profile', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | User Auth</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Add these OAuth-specific styles */
+        .oauth-divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #6c757d;
+        }
+        
+        .oauth-divider::before,
+        .oauth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+        
+        .oauth-divider span {
+            padding: 0 15px;
+            font-size: 14px;
+        }
+        
+        .oauth-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-direction: column;
+        }
+        
+        .oauth-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            color: #333;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+        
+        .oauth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .oauth-btn.google {
+            border-color: #db4437;
+            color: #db4437;
+        }
+        
+        .oauth-btn.google:hover {
+            background: #f8f9fa;
+            border-color: #c33d2e;
+        }
+        
+        .oauth-btn.github {
+            border-color: #333;
+            color: #333;
+        }
+        
+        .oauth-btn.github:hover {
+            background: #f8f9fa;
+            border-color: #222;
+        }
+        
+        .oauth-btn i {
+            font-size: 18px;
+        }
+        
+        .btn-primary {
+            background: #4361ee;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #3a56d4;
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        /* Dark mode support */
+        .dark-mode .oauth-btn {
+            background: #1e293b;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        
+        .dark-mode .oauth-btn.google {
+            color: #f87171;
+            border-color: #f87171;
+        }
+        
+        .dark-mode .oauth-btn.github {
+            color: #e2e8f0;
+            border-color: #64748b;
+        }
+        
+        .dark-mode .oauth-divider::before,
+        .dark-mode .oauth-divider::after {
+            background: #334155;
+        }
+        
+        .dark-mode .oauth-divider span {
+            color: #94a3b8;
+        }
+        
+        /* Loading spinner */
+        .fa-spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Welcome Back</h1>
+                <p>Enter your credentials to access your feed</p>
+            </div>
+            
+            <form class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label for="email">EMAIL ADDRESS</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" class="form-control" placeholder="Enter your email address" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">PASSWORD</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                        <button type="button" class="password-toggle">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="remember-forgot">
+                    <label class="remember-me">
+                        <input type="checkbox" id="rememberMe">
+                        Remember me
+                    </label>
+                    <a href="#" class="forgot-password">Forgot password?</a>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    Login Now
+                </button>
+                
+                <!-- OAuth Divider -->
+                <div class="oauth-divider">
+                    <span>or continue with</span>
+                </div>
+                
+                <!-- OAuth Buttons -->
+                <div class="oauth-buttons">
+                    <button type="button" id="googleLogin" class="oauth-btn google">
+                        <i class="fab fa-google"></i>
+                        Continue with Google
+                    </button>
+                    
+                    <button type="button" id="githubLogin" class="oauth-btn github">
+                        <i class="fab fa-github"></i>
+                        Continue with GitHub
+                    </button>
+                </div>
+                
+                <!-- Sign up link -->
+                <div style="text-align: center; color: #6c757d; font-size: 14px;">
+                    Don't have an account? 
+                    <a href="register.html" style="color: #4361ee; font-weight: 600; text-decoration: none;">
+                        Sign up now
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add dark/light mode toggle button -->
+    <button id="themeToggle" style="position: fixed; top: 20px; right: 20px; padding: 10px; border-radius: 50%; border: none; background: #4361ee; color: white; cursor: pointer; z-index: 1000;">
+        <i class="fas fa-moon"></i>
+    </button>
+    
+    <script src="auth.js"></script>
+    <script>
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            document.body.classList.toggle('light-mode');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                themeIcon.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeIcon.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        if (savedTheme === 'dark') {
+            document.body.classList.remove('light-mode');
+            document.body.classList.add('dark-mode');
+            themeIcon.className = 'fas fa-sun';
+        }
+
+        // Password toggle
+        document.querySelectorAll('.password-toggle').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const input = this.parentElement.querySelector('input');
+                const icon = this.querySelector('i');
+                
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.className = 'fas fa-eye-slash';
+                } else {
+                    input.type = 'password';
+                    icon.className = 'fas fa-eye';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
